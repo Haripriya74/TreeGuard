@@ -1,0 +1,50 @@
+# Node dependencies
+node_modules/
+frontend/node_modules/
+frontend/dist/
+*.log
+npm-debug.log*
+
+# Java / Maven
+backend/target/
+*.class
+*.jar
+!backend/.mvn/wrapper/maven-wrapper.jar
+backend/data/*.mv.db
+backend/data/*.trace.db
+
+# Python
+__pycache__/
+ai_service/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+venv/
+__pycache__/
+
+# Build files
+dist/
+target/
+
+ai_service.zip
+backend/truststore.jks
+backend/uploads/

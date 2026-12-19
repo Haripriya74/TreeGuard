@@ -1,0 +1,60 @@
+package com.treeguard.module2_trees.service;
+
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.client.j2se.MatrixToImageWriter;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
+import java.util.Base64;
+
+@Service
+public class QrCodeService {
+    private static final Logger logger = LoggerFactory.getLogger(QrCodeService.class);
+
+    @Value("${treeguard.app.qrDir:./uploads/qrcodes}")
+    private String qrDir;
+
+    public String generateQrBase64(String text, int width, int height) {
+        try {
+            QRCodeWriter qrCodeWriter = new QRCodeWriter();
+            BitMatrix bitMatrix = qrCodeWriter.encode(text, BarcodeFormat.QR_CODE, width, height);
+
+            ByteArrayOutputStream pngOutputStream = new ByteArrayOutputStream();
+            MatrixToImageWriter.writeToStream(bitMatrix, "PNG", pngOutputStream);
+            byte[] pngData = pngOutputStream.toByteArray();
+            return "data:image/png;base64," + Base64.getEncoder().encodeToString(pngData);
+        } catch (Exception e) {
+            logger.error("Failed to generate QR code Base64: {}", e.getMessage());
+            return "";
+        }
+    }
+
+    public String generateAndSaveQrImage(String text, String fileName, int width, int height) {
+        try {
+            File dir = new File(qrDir);
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+
+            String fullFileName = fileName.endsWith(".png") ? fileName : fileName + ".png";
+            Path path = FileSystems.getDefault().getPath(qrDir, fullFileName);
+
+            QRCodeWriter qrCodeWriter = new QRCodeWriter();
+            BitMatrix bitMatrix = qrCodeWriter.encode(text, BarcodeFormat.QR_CODE, width, height);
+            MatrixToImageWriter.writeToPath(bitMatrix, "PNG", path);
+
+            return "/uploads/qrcodes/" + fullFileName;
+        } catch (Exception e) {
+            logger.error("Failed to save QR code image: {}", e.getMessage());
+            return "";
+        }
+    }
+}
